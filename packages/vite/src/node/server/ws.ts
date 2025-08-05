@@ -19,14 +19,6 @@ import type { NormalizedHotChannel, NormalizedHotChannelClient } from './hmr'
 import { normalizeHotChannel } from './hmr'
 import type { HttpServer } from '.'
 
-/* In Bun, the `ws` module is overridden to hook into the native code. Using the bundled `js` version
- * of `ws` will not work as Bun's req.socket does not allow reading/writing to the underlying socket.
- */
-const WebSocketServerRaw = process.versions.bun
-  ? // @ts-expect-error: Bun defines `import.meta.require`
-    import.meta.require('ws').WebSocketServer
-  : WebSocketServerRaw_
-
 export const HMR_HEADER = 'vite-hmr'
 
 export type WebSocketCustomListener<T> = (
@@ -211,6 +203,14 @@ export function createWebSocketServer(
       wss.emit('connection', ws, req)
     })
   }
+  /**
+   * In Bun, the `ws` module is overridden to hook into the native code. Using the bundled `js` version
+   * of `ws` will not work as Bun's req.socket does not allow reading/writing to the underlying socket.
+   */
+  const WebSocketServerRaw = process.versions.bun
+    ? // @ts-expect-error: Bun defines `import.meta.require`
+      import.meta.require('ws').WebSocketServer
+    : WebSocketServerRaw_
   const wss: WebSocketServerRaw_ = new WebSocketServerRaw({ noServer: true })
   wss.shouldHandle = shouldHandle
 
